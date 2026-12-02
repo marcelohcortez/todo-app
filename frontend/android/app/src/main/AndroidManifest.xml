@@ -27,9 +27,79 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Home-screen widgets: one receiver per size, so the widget picker lists 4×2, 4×4 and 4×6. -->
+        <receiver
+            android:name=".widget.WidgetProvider4x2"
+            android:exported="true"
+            android:label="@string/widget_4x2_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_4x2" />
+        </receiver>
+        <receiver
+            android:name=".widget.WidgetProvider4x4"
+            android:exported="true"
+            android:label="@string/widget_4x4_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_4x4" />
+        </receiver>
+        <receiver
+            android:name=".widget.WidgetProvider4x6"
+            android:exported="true"
+            android:label="@string/widget_4x6_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info_4x6" />
+        </receiver>
+
+        <service
+            android:name=".widget.WidgetItemsService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- Board picker. Also the setup screen shown when a widget is placed, hence the exported configure filter. -->
+        <activity
+            android:name=".widget.PickerActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/WidgetDialogTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Add and edit sheet for tasks and notes. -->
+        <activity
+            android:name=".widget.QuickEditActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/WidgetDialogTheme"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
+        <!-- Runs a row or header tap from a widget, then closes. -->
+        <activity
+            android:name=".widget.WidgetActionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/WidgetActionTheme" />
     </application>
 
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Voice input in the add sheet on widgets. The web app asks for it too. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Lets the widget check whether a speech recognizer is installed (Android 11 and later). -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 </manifest>

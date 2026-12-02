@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_4x2_label">KeepTrack 4×2</string>
+    <string name="widget_4x4_label">KeepTrack 4×4</string>
+    <string name="widget_4x6_label">KeepTrack 4×6</string>
+    <string name="widget_4x2_description">Two glanceable rows of your board\'s tasks or your notes.</string>
+    <string name="widget_4x4_description">Your board\'s tasks or notes, with quick edit actions.</string>
+    <string name="widget_4x6_description">Full-height tasks or notes with an expand button to open the app.</string>
+
+    <string name="widget_notes">Notes</string>
+    <string name="widget_tasks_label">Tasks</string>
+    <string name="widget_all_boards">All boards</string>
+    <string name="widget_board_heading">Board</string>
+    <string name="widget_show">Show</string>
+    <string name="widget_loading">Loading boards…</string>
+    <string name="widget_choose_board">Choose board</string>
+
+    <string name="widget_add_task_button">+ New task</string>
+    <string name="widget_add_note_button">+ New note</string>
+    <string name="widget_add_item">Add</string>
+    <string name="widget_new_task">New task</string>
+    <string name="widget_new_note">New note</string>
+    <string name="widget_edit_task">Edit task</string>
+    <string name="widget_edit_note">Edit note</string>
+    <string name="widget_show_done">Show done</string>
+    <string name="widget_hide_done">Hide done</string>
+    <string name="widget_expand_app">Open KeepTrack</string>
+    <string name="widget_complete">Complete</string>
+    <string name="widget_edit_item">Edit</string>
+    <string name="widget_delete_item">Delete</string>
+    <string name="widget_high_priority">High</string>
+
+    <string name="widget_empty_tasks">No tasks in %1$s.</string>
+    <string name="widget_empty_notes">No notes yet.</string>
+    <string name="widget_signed_out">Sign in to KeepTrack in the app to see your items.</string>
+    <string name="widget_signed_out_short">Signed out</string>
+    <string name="widget_offline">Can\'t reach KeepTrack. Tap to try again.</string>
+    <string name="widget_offline_short">offline</string>
+    <string name="widget_more">+%1$d more</string>
+
+    <plurals name="widget_tasks_count">
+        <item quantity="one">%d task</item>
+        <item quantity="other">%d tasks</item>
+    </plurals>
+    <plurals name="widget_notes_count">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+
+    <string name="widget_task_hint">What needs doing?</string>
+    <string name="widget_note_hint">Write a note</string>
+    <string name="widget_priority_normal">Normal</string>
+    <string name="widget_priority_high">High</string>
+    <string name="widget_cancel">Cancel</string>
+    <string name="widget_save">Save</string>
+    <string name="widget_error_title">Write a task first.</string>
+    <string name="widget_error_body">Write something first.</string>
+
+    <string name="widget_voice_start">Start voice input</string>
+    <string name="widget_voice_listening">Listening…</string>
+    <string name="widget_voice_unavailable">Voice input is not available on this phone.</string>
+    <string name="widget_voice_blocked">Microphone access was blocked. Allow it in the phone\'s settings.</string>
+    <string name="widget_voice_failed">Voice input failed. Try again.</string>
+</resources>

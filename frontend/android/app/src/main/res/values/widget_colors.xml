@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Light palette for the widgets. Values match the web app (frontend/DESIGN.md and new-layout WidgetView). -->
+<resources>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_surface_alt">#F7F8FC</color>
+    <color name="widget_footer">#F7F8FC</color>
+    <color name="widget_stroke">#14000000</color>
+    <color name="widget_divider">#0F000000</color>
+    <color name="widget_chip">#F3F4FA</color>
+    <color name="widget_tab_on">#FFFFFF</color>
+    <color name="widget_text">#11131A</color>
+    <color name="widget_text_muted">#646B7D</color>
+    <color name="widget_text_subtle">#8D95A7</color>
+    <color name="widget_accent">#6E54F7</color>
+    <color name="widget_accent_text">#5E43EB</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+    <color name="widget_check_ring">#B6BDCB</color>
+    <color name="widget_danger">#DC2626</color>
+</resources>

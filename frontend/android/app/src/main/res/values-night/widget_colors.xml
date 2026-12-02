@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark palette for the widgets. The app opens in dark mode by default. -->
+<resources>
+    <color name="widget_surface">#111318</color>
+    <color name="widget_surface_alt">#0D0F14</color>
+    <color name="widget_footer">#0D0F14</color>
+    <color name="widget_stroke">#1AFFFFFF</color>
+    <color name="widget_divider">#0FFFFFFF</color>
+    <color name="widget_chip">#181B24</color>
+    <color name="widget_tab_on">#1B1E28</color>
+    <color name="widget_text">#F4F5F8</color>
+    <color name="widget_text_muted">#788096</color>
+    <color name="widget_text_subtle">#6B7280</color>
+    <color name="widget_accent">#8B74FF</color>
+    <color name="widget_accent_text">#A694FF</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+    <color name="widget_check_ring">#52596C</color>
+    <color name="widget_danger">#F87171</color>
+</resources>

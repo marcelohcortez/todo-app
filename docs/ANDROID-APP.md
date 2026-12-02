@@ -11,6 +11,17 @@ The phone app is the same Next.js frontend as the website, packaged with Capacit
 - **Updates:** the app checks the latest GitHub Release and offers the APK download. It only trusts download links under this repository's releases. The check needs the repository to be public, or the API call returns 404.
 - **Versioning** follows the Finance app. `frontend/package.json` is the only version source. Tags are `vX.Y`. The Android `versionCode` is `major*10000 + minor*100 + patch`. See `frontend/scripts/lib/version.mjs`.
 
+## Home-screen widgets
+
+Three widgets, 4×2, 4×4 and 4×6, each its own entry in the widget picker. They are native Android code in `frontend/android/app/src/main/java/se/marcelohcortez/keeptrack/widget/`, and their look follows `new-layout/src/components/WidgetView.tsx`.
+
+- **Data.** The widgets call the same API as the app, with the bearer token the app keeps. `frontend/lib/widget.ts` hands the token and the API address to the native plugin `KeepTrackWidgetPlugin` on sign-in, clears them on sign-out, and asks the widgets to reload whenever the app reloads its data.
+- **Loading.** All network work runs on one background thread (`WidgetSync`). The list reads a cache, so scrolling never waits on the network. A phone that is offline keeps the last items and says so.
+- **In the widget.** The board name at the top opens the board picker (also the setup screen when a widget is placed). Tasks/Notes is a switch in the header. Each row has a check (or nothing, for notes), an edit pencil and a delete. `+` adds a task on the widget's board, or a note. 4×4 and 4×6 have "Show done" and a new-item button; 4×6 also opens the app.
+- **Voice.** The add and edit sheet has the mic. It uses the phone's speech recognizer, the same engine as the app's voice input, and fills the text while you speak.
+- **Not in the widgets yet.** Per-board task counts in the picker, and the 4×6 board strip from the design. Boards are chosen from the picker instead.
+- **Build.** The widgets add `com.squareup.okhttp3:okhttp` (the API needs `PATCH`, which Android's own HTTP client refuses). They build like the rest of the app, with the Gradle wrapper, the Android SDK (platform 36) and JDK 17 or newer. Android Studio is not required.
+
 ## Release
 
 1. In `frontend/`, run `npm run release -- 0.2`. This requires a clean tree on `master`, up to date with origin. It bumps `package.json`, commits, tags `v0.2`, and pushes.

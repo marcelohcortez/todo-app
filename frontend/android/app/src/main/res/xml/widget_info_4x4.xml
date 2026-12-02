@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="se.marcelohcortez.keeptrack.widget.PickerActivity"
+    android:description="@string/widget_4x4_description"
+    android:initialLayout="@layout/widget_4x4"
+    android:minHeight="250dp"
+    android:minResizeHeight="250dp"
+    android:minResizeWidth="250dp"
+    android:minWidth="250dp"
+    android:previewLayout="@layout/widget_4x4"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="4"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

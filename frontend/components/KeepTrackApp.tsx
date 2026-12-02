@@ -20,6 +20,7 @@ import {
   type TaskPatch,
 } from "@/lib/keeptrackApi";
 import { clearSessionToken } from "@/lib/session";
+import { refreshWidgets, syncWidgetSession } from "@/lib/widget";
 import { useTheme } from "@/lib/theme";
 import { useLiveRefresh } from "@/lib/realtime";
 import { useLoad } from "@/lib/useLoad";
@@ -130,6 +131,16 @@ export default function KeepTrackApp() {
 
   // Live refresh: another device changed something, or the app came back into view.
   useLiveRefresh(bump);
+
+  // The home-screen widgets read their own copy of the sign-in token, so keep it in step with sign-in state,
+  // and ask them to reload whenever the data changes.
+  useEffect(() => {
+    syncWidgetSession();
+  }, [signedIn]);
+
+  useEffect(() => {
+    refreshWidgets();
+  }, [rev]);
 
   const boards = useLoad<Board[]>(() => listBoards(), [rev, signedIn], signedIn);
   const friends = useLoad(() => fetchFriends(), [rev, signedIn], signedIn);
