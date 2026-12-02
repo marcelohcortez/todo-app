@@ -15,6 +15,7 @@
     "android:assets": "node scripts/android/build-brand-assets.mjs --icons && npx capacitor-assets generate --android && node scripts/android/build-brand-assets.mjs --splash"
   },
   "dependencies": {
+    "@capacitor-community/speech-recognition": "^8.0.0",
     "@capacitor/android": "^8.6.3",
     "@capacitor/core": "^8.6.3",
     "lucide-react": "^0.546.0",

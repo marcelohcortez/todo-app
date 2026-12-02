@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CheckSquare, FileText, Flag, Share2, X } from "lucide-react";
 import type { Board, Friend, Note, Priority, Task } from "@/lib/types";
+import MicButton from "./MicButton";
 
 // ---------- shared shell ----------
 
@@ -79,12 +80,16 @@ export function TaskModal({ open, initialTask, boards, defaultBoardId, onClose, 
   const [title, setTitle] = useState("");
   const [boardId, setBoardId] = useState<string>("");
   const [priority, setPriority] = useState<Priority>("normal");
+  const [voiceError, setVoiceError] = useState("");
+  // Text typed before dictation starts is kept; the spoken words are added after it.
+  const spokenPrefix = useRef("");
 
   useEffect(() => {
     if (!open) return;
     setTitle(initialTask?.title ?? "");
     setBoardId(initialTask ? (initialTask.boardId ?? "") : (defaultBoardId ?? boards[0]?.id ?? ""));
     setPriority(initialTask?.priority ?? "normal");
+    setVoiceError("");
   }, [open]); // Reset only when the sheet opens, so a background reload never overwrites what is being typed.
 
   if (!open) return null;
@@ -127,15 +132,29 @@ export function TaskModal({ open, initialTask, boards, defaultBoardId, onClose, 
           <label htmlFor="task-title-input" className="block text-xs font-medium text-[#4B5263] dark:text-[#A1A7B5] mb-1.5">
             Task or link
           </label>
-          <textarea
-            id="task-title-input"
-            rows={3}
-            autoFocus
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Write a task, paste a link, or capture a snippet..."
-            className={`${inputClass} py-2.5 resize-none`}
-          />
+          <div className="flex items-start gap-2">
+            <textarea
+              id="task-title-input"
+              rows={3}
+              autoFocus
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Write a task, paste a link, or capture a snippet..."
+              className={`${inputClass} py-2.5 resize-none min-w-0 flex-1`}
+            />
+            <MicButton
+              onStart={() => {
+                spokenPrefix.current = title.trim() ? `${title.trimEnd()} ` : "";
+              }}
+              onResult={(text) => setTitle(spokenPrefix.current + text)}
+              onError={setVoiceError}
+            />
+          </div>
+          {voiceError && (
+            <p role="alert" className="mt-1.5 text-[11px] text-[#DC2626] dark:text-[#FCA5A5]">
+              {voiceError}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -196,9 +215,15 @@ interface NoteModalProps {
 
 export function NoteModal({ open, initialNote, onClose, onSave }: NoteModalProps) {
   const [content, setContent] = useState("");
+  const [voiceError, setVoiceError] = useState("");
+  // Text typed before dictation starts is kept; the spoken words are added after it.
+  const spokenPrefix = useRef("");
 
   useEffect(() => {
-    if (open) setContent(initialNote?.body ?? "");
+    if (open) {
+      setContent(initialNote?.body ?? "");
+      setVoiceError("");
+    }
   }, [open]); // Reset only when the sheet opens (see TaskModal).
 
   if (!open) return null;
@@ -215,15 +240,30 @@ export function NoteModal({ open, initialNote, onClose, onSave }: NoteModalProps
     <Sheet labelledBy="note-modal-title" widthClass="md:max-w-xl" onClose={onClose}>
       <ModalHeader id="note-modal-title" title={initialNote ? "Edit note" : "New note"} onClose={onClose} />
       <form onSubmit={handleSubmit} className="space-y-4">
-        <textarea
-          rows={7}
-          autoFocus
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Write a note..."
-          maxLength={20000}
-          className={`${inputClass} px-4 py-3 leading-relaxed resize-y`}
-        />
+        <div className="flex items-start gap-2">
+          <textarea
+            rows={7}
+            autoFocus
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Write a note, or tap the mic and speak..."
+            maxLength={20000}
+            aria-label="Note text"
+            className={`${inputClass} px-4 py-3 leading-relaxed resize-y min-w-0 flex-1`}
+          />
+          <MicButton
+            onStart={() => {
+              spokenPrefix.current = content.trim() ? `${content.trimEnd()} ` : "";
+            }}
+            onResult={(text) => setContent((spokenPrefix.current + text).slice(0, 20000))}
+            onError={setVoiceError}
+          />
+        </div>
+        {voiceError && (
+          <p role="alert" className="-mt-2 text-[11px] text-[#DC2626] dark:text-[#FCA5A5]">
+            {voiceError}
+          </p>
+        )}
         <div className="flex items-center justify-end gap-2.5">
           <button type="button" onClick={onClose} className={cancelClass}>
             Cancel
