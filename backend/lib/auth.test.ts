@@ -67,3 +67,15 @@ describe("auth", () => {
     });
   });
 });
+
+describe("issueSessionToken", () => {
+  it("issues a token that the server's own secrets verify to the same user", async () => {
+    process.env.AUTH_SECRET = "0123456789012345678901234567890123456789";
+    const { issueSessionToken, allowedSecrets } = await import("./auth");
+    const token = await issueSessionToken("user-42");
+    const verified = await Promise.any(
+      allowedSecrets().map(({ key }) => jose.jwtVerify(token, key).then((r) => r.payload.sub))
+    );
+    expect(verified).toBe("user-42");
+  });
+});

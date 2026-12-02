@@ -4,7 +4,8 @@ import { getCurrentUserId, unauthorized } from "@/lib/auth";
 import { acceptFriendRequest, removeFriendship } from "@/lib/friends";
 
 // PATCH /api/friends/:friendshipId  { action: "accept" }
-export async function PATCH(req: NextRequest, { params }: { params: { friendshipId: string } }) {
+export async function PATCH(req: NextRequest, { params: routeParams }: { params: Promise<{ friendshipId: string }> }) {
+  const params = await routeParams;
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 
@@ -22,7 +23,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { friendship
 
 // DELETE /api/friends/:friendshipId
 // Declines or cancels a pending request, or ends an accepted friendship. Either person involved may call this.
-export async function DELETE(_req: NextRequest, { params }: { params: { friendshipId: string } }) {
+export async function DELETE(_req: NextRequest, { params: routeParams }: { params: Promise<{ friendshipId: string }> }) {
+  const params = await routeParams;
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 

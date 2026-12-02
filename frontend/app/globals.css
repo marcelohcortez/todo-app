@@ -1,32 +1,121 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* Dark only. The palette is Tailus "mystery" (purple), set on <html data-palette="mystery">. */
-html {
-  color-scheme: dark;
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-body {
-  @apply bg-gray-925 font-sans text-gray-100 antialiased;
-}
-
-/* iOS zooms in on focus when an input's text is smaller than 16px. */
-input,
-select,
-textarea {
-  font-size: max(16px, 1em);
-}
-
-/* The round checkbox that completes a task. Its tick is drawn here, because a native checkbox cannot be round. */
-@layer components {
-  .check {
-    @apply size-5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-gray-600 bg-transparent bg-center bg-no-repeat outline-2 outline-offset-2 outline-primary-500 transition hover:border-primary-400 focus-visible:outline;
-    background-size: 70%;
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: #f7f8fc;
+    color: #11131a;
   }
 
-  .check:checked {
-    @apply border-primary-500 bg-primary-500;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  html.dark {
+    color-scheme: dark;
+    background-color: #0b0c10;
+    color: #f3f4f6;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    letter-spacing: 0.005em;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  button,
+  [role="button"],
+  a,
+  select,
+  input,
+  textarea {
+    outline-color: #6e54f7;
+  }
+
+  html.dark button,
+  html.dark [role="button"],
+  html.dark a,
+  html.dark select,
+  html.dark input,
+  html.dark textarea {
+    outline-color: #8b74ff;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars for light & dark surfaces */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(17, 19, 26, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(17, 19, 26, 0.24);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Phone: keep content clear of the status bar and the gesture bar (zero on desktop). */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Inputs are 16px on phones, so iOS and Android WebViews do not zoom in on focus. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

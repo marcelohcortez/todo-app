@@ -1,20 +1,14 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
-import { ToastProvider } from "@/components/Toast";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
-  title: "Keeptrack",
-  description: "Simple to-do list",
-  // Web app manifest is served from app/manifest.ts.
-  // Note: appleWebApp config removed — it generates the deprecated
-  // <meta name="apple-mobile-web-app-capable"> tag. mobile-web-app-capable
-  // below satisfies the modern equivalent.
+  title: "KeepTrack",
+  description: "Minimalist workspace for tasks, notes, and shared boards across desktop and mobile.",
   icons: {
     icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon.png", sizes: "500x500", type: "image/png" },
     ],
     apple: "/icons/apple-touch-icon.png",
   },
@@ -26,17 +20,27 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0b0f1c",
+  viewportFit: "cover",
+  themeColor: "#0B0C10",
 };
 
-// data-palette picks the Tailus purple palette for the primary colour (see tailwind.config.ts).
+// Runs before the first paint so a light-mode visitor never sees a flash of dark. Mirrors lib/theme.ts.
+const themeScript = `(function(){try{var saved=localStorage.getItem('kt_theme_v1');var theme=saved?JSON.parse(saved):'dark';document.documentElement.classList.toggle('dark',theme!=='light');}catch(e){document.documentElement.classList.add('dark');}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-palette="mystery">
-      <body>
-        <ErrorBoundary>
-          <ToastProvider>{children}</ToastProvider>
-        </ErrorBoundary>
+    <html lang="en" className="dark">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="bg-[#F7F8FC] dark:bg-[#0B0C10] text-[#11131A] dark:text-[#F3F4F6] antialiased selection:bg-[#6E54F7]/20 dark:selection:bg-[#8B74FF]/30 selection:text-[#11131A] dark:selection:text-white">
+        {children}
         <ServiceWorkerRegister />
       </body>
     </html>

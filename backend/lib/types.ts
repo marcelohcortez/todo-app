@@ -62,7 +62,15 @@ export interface UserDoc {
   mcpTokens?: McpTokenDoc[];
   // The single token from before named tokens existed. Still accepted, and removable from Settings.
   mcpTokenHash?: string;
+  // Unix seconds. Sessions issued before this moment are no longer accepted (set on password change).
+  sessionsValidAfter?: number;
   createdAt: Date;
+}
+
+// Sessions ended by logout. Entries are removed once the token would have expired anyway.
+export interface RevokedSessionDoc {
+  _id: string; // the session token id (jti)
+  expiresAt: Date;
 }
 
 // A note has no title and no priority. Its body is the text, typed or transcribed by voice.

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { readJsonBody } from "@/lib/http";
 import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
-import { getCurrentUserId, unauthorized } from "@/lib/auth";
+import { createSession, getCurrentUserId, invalidateAllSessions, unauthorized } from "@/lib/auth";
+import { revokeAccessTokensForUser } from "@/lib/oauth";
 import { passwordProblem } from "@/lib/password";
 import { takeAttempt, tooManyAttempts } from "@/lib/rateLimit";
 import { usersCollection } from "@/lib/users";
@@ -11,8 +12,9 @@ import { usersCollection } from "@/lib/users";
 const MAX_ATTEMPTS = 5;
 const WINDOW_SECONDS = 15 * 60;
 
-// POST /api/account/password  { currentPassword, newPassword }
+// POST /api/account/password  { currentPassword, newPassword, includeToken? }
 // Changes the signed-in user's password. The current password must be given, so a stolen session alone is not enough.
+// Every other session (every device, every connected app) is signed out. This browser gets a fresh session.
 export async function POST(req: NextRequest) {
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
@@ -46,5 +48,12 @@ export async function POST(req: NextRequest) {
 
   const passwordHash = await bcrypt.hash(newPassword, 12);
   await users.updateOne({ _id: user._id }, { $set: { passwordHash } });
+
+  // A stolen session or token must not outlive the password it was issued under.
+  await invalidateAllSessions(userId);
+  await revokeAccessTokensForUser(userId);
+
+  const token = await createSession(userId);
+  if (body?.includeToken === true) return NextResponse.json({ ok: true, token });
   return NextResponse.json({ ok: true });
 }

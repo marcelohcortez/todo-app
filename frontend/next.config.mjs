@@ -1,4 +1,11 @@
-// Applied to every response: standard hardening against clickjacking, MIME-sniffing, and
+// Two builds come out of this one codebase:
+//   npm run build          the website on Vercel: a Next.js app. /api and /.well-known are forwarded to the
+//                          backend by middleware.ts, so claude.ai and the browser share one domain.
+//   npm run build:native   the phone app: a static export (out/) that Capacitor wraps. The phone calls the
+//                          backend directly, so there is no middleware and no server rendering.
+const native = process.env.NATIVE_BUILD === "1";
+
+// Applied to every response of the website. Standard hardening against clickjacking, MIME-sniffing, and
 // leaking the URL to third parties via Referer.
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -12,14 +19,13 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
-  optimizePackageImports: ['@tailus/themer', 'clsx', 'pusher-js'],
-  async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
-  },
-  // /api/* and /.well-known/* are proxied to the backend via middleware.ts (not rewrites).
-  // Rewrites on Vercel route cross-project calls through vercel.com/sso-api, which breaks CORS.
-  // Middleware proxies with proper CORS headers, avoiding the SSO gateway entirely.
+  ...(native
+    ? { output: "export", images: { unoptimized: true }, trailingSlash: false }
+    : {
+        async headers() {
+          return [{ source: "/:path*", headers: securityHeaders }];
+        },
+      }),
 };
 
 export default nextConfig;

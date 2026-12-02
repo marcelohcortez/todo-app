@@ -5,7 +5,8 @@ export const dynamic = "force-dynamic";
 
 // Discovery documents. Clients request these with or without a path suffix,
 // e.g. /.well-known/oauth-protected-resource/api/mcp.
-export async function GET(req: NextRequest, { params }: { params: { slug?: string[] } }) {
+export async function GET(req: NextRequest, { params: routeParams }: { params: Promise<{ slug?: string[] }> }) {
+  const params = await routeParams;
   const base = publicBaseUrl(req);
   const kind = params.slug?.[0];
 

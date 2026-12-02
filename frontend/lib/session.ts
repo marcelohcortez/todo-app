@@ -1,13 +1,27 @@
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+// The phone app keeps its sign-in token here and sends it as "Authorization: Bearer". The website does not
+// use this: its session is an httpOnly cookie that the browser sends by itself.
+const KEY = "kt_session_token_v1";
 
-// Asks the backend whether the visitor's session cookie is valid. A signed-out visitor is sent to /login
-// before anything is rendered, so the app's pages never show to them, not even for a moment.
-export async function requireSignedIn(): Promise<void> {
-  const backend = process.env.BACKEND_URL?.replace(/\/$/, "");
-  const res = await fetch(`${backend}/api/auth/me`, {
-    headers: { cookie: cookies().toString() },
-    cache: "no-store",
-  });
-  if (res.status === 401) redirect("/login");
+export function getSessionToken(): string | null {
+  try {
+    return window.localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setSessionToken(token: string): void {
+  try {
+    window.localStorage.setItem(KEY, token);
+  } catch {
+    // Without storage the phone app asks for the password again the next time it opens.
+  }
+}
+
+export function clearSessionToken(): void {
+  try {
+    window.localStorage.removeItem(KEY);
+  } catch {
+    // Nothing to clear.
+  }
 }

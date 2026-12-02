@@ -5,7 +5,8 @@ import { revokeConnection } from "@/lib/oauth";
 export const dynamic = "force-dynamic";
 
 // Disconnects one app. Its access stops working immediately.
-export async function DELETE(_req: NextRequest, { params }: { params: { clientId: string } }) {
+export async function DELETE(_req: NextRequest, { params: routeParams }: { params: Promise<{ clientId: string }> }) {
+  const params = await routeParams;
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 

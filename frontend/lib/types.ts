@@ -1,17 +1,9 @@
-// Shared with the browser, so this file must not import server code (MongoDB, bcrypt, jose).
-// Keep in sync with backend/lib/types.ts.
-export const PRIORITIES = ["high", "medium", "normal"] as const;
-export type Priority = (typeof PRIORITIES)[number];
+// Shapes returned by the backend API (backend/lib/*.ts). Keep these in step with it.
 
-// Shape returned by the backend API for notes. A note has no title and no priority.
-export interface Note {
-  id: string;
-  body: string;
-  createdAt: string;
-  updatedAt: string;
-}
+export type Priority = "high" | "medium" | "normal";
+export type TaskStatus = "active" | "done" | "all";
+export type ShareKind = "board" | "task" | "note";
 
-// Shape returned by the backend API. A board groups tasks, for example "Work".
 export interface Board {
   id: string;
   name: string;
@@ -21,12 +13,10 @@ export interface Board {
   doneCount: number;
 }
 
-// Shape returned by the backend API.
 export interface Task {
   id: string;
   title: string;
   priority: Priority;
-  // Null for tasks without a board.
   boardId: string | null;
   completed: boolean;
   createdAt: string;
@@ -34,7 +24,68 @@ export interface Task {
   updatedAt: string;
 }
 
-// One friend, or one pending request, from GET /api/friends.
+/** A task shared with the signed-in user, which also says who owns it. */
+export interface SharedTask extends Task {
+  ownerEmail: string;
+}
+
+export interface Note {
+  id: string;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SharedNote extends Note {
+  ownerEmail: string;
+}
+
+export interface SharedBoard {
+  id: string;
+  name: string;
+  createdAt: string;
+  ownerEmail: string;
+}
+
+export interface Page {
+  total: number;
+  page: number;
+  pageCount: number;
+}
+
+export interface TaskPage extends Page {
+  tasks: Task[];
+}
+
+export interface NotePage extends Page {
+  notes: Note[];
+}
+
+export interface SharedBoardPage extends Page {
+  boards: SharedBoard[];
+}
+
+export interface SharedTaskPage extends Page {
+  tasks: SharedTask[];
+}
+
+export interface SharedNotePage extends Page {
+  notes: SharedNote[];
+}
+
+export interface SharedByMeEntry {
+  shareId: string;
+  kind: ShareKind;
+  itemId: string;
+  name: string;
+  friendEmail: string;
+  createdAt: string;
+}
+
+export interface SharedByMePage extends Page {
+  shares: SharedByMeEntry[];
+}
+
 export interface Friend {
   friendshipId: string;
   userId: string;
@@ -48,35 +99,37 @@ export interface FriendState {
   outgoing: Friend[];
 }
 
-export type ShareKind = "board" | "task" | "note";
+export type NotificationType = "friend_request" | "friend_accepted" | "share";
 
 export interface AppNotification {
   id: string;
-  type: "friend_request" | "friend_accepted" | "share";
+  type: NotificationType;
   data: { fromUserId?: string; fromEmail?: string; kind?: ShareKind; itemId?: string };
   createdAt: string;
   read: boolean;
 }
 
-// One board, task, or note shared with the caller, from GET /api/shared/with-me/*.
-export interface SharedBoard extends Board {
-  ownerEmail: string;
-}
-
-export interface SharedTask extends Task {
-  ownerEmail: string;
-}
-
-export interface SharedNote extends Note {
-  ownerEmail: string;
-}
-
-// One item the caller has shared out, from GET /api/shared/by-me.
-export interface SharedByMeEntry {
-  shareId: string;
-  kind: ShareKind;
-  itemId: string;
-  name: string;
-  friendEmail: string;
+export interface McpToken {
+  id: string;
+  label: string;
   createdAt: string;
+  expiresAt?: string;
+}
+
+export interface Connection {
+  clientId: string;
+  clientName: string;
+  connectedAt: string;
+  expiresAt: string;
+}
+
+export interface UserSummary {
+  email: string;
+  createdAt: string;
+  isAdmin: boolean;
+}
+
+export interface Me {
+  email: string;
+  isAdmin: boolean;
 }

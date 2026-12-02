@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Button from "./ui/Button";
-import { cn } from "./ui/cn";
-import { authCard, authPage, errorText, mutedText } from "./ui/styles";
+import { apiUrl } from "@/lib/api";
+import { KeepTrackLogo } from "@/components/KeepTrackLogo";
 
 type Params = Record<string, string>;
 
@@ -27,7 +26,7 @@ export default function AuthorizeConsent() {
     setParams(all);
 
     (async () => {
-      const session = await fetch("/api/auth/session", { cache: "no-store" });
+      const session = await fetch(apiUrl("/api/auth/session"), { cache: "no-store", credentials: "include" });
       if (session.status === 401) {
         const back = window.location.pathname + window.location.search;
         window.location.href = `/login?next=${encodeURIComponent(back)}`;
@@ -35,7 +34,7 @@ export default function AuthorizeConsent() {
       }
 
       const q = new URLSearchParams({ client_id: all.client_id ?? "", redirect_uri: all.redirect_uri ?? "" });
-      const res = await fetch(`/api/oauth/client?${q}`, { cache: "no-store" });
+      const res = await fetch(apiUrl(`/api/oauth/client?${q}`), { cache: "no-store", credentials: "include" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error_description ?? "This connection request is not valid.");
@@ -49,9 +48,10 @@ export default function AuthorizeConsent() {
     if (!params) return;
     setBusy(true);
     setError("");
-    const res = await fetch("/api/oauth/approve", {
+    const res = await fetch(apiUrl("/api/oauth/approve"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       body: JSON.stringify({ ...params, decision }),
     });
     const data = await res.json().catch(() => ({}));
@@ -64,29 +64,52 @@ export default function AuthorizeConsent() {
   }
 
   return (
-    <main className={authPage}>
-      <div className={cn(authCard, "text-left")}>
-        <h1 className="text-xl font-semibold text-gray-100">Connect an app</h1>
-        {error && <p className={cn("mt-4", errorText)}>{error}</p>}
-        {!error && !clientName && <p className={cn("mt-4", mutedText)}>Loading…</p>}
+    <main className="min-h-dvh flex items-center justify-center bg-[#F7F8FC] p-6 dark:bg-[#0B0C10]">
+      <div className="w-full max-w-md rounded-2xl border border-black/5 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-[#15171E]">
+        <div className="flex items-center gap-3">
+          <KeepTrackLogo size={32} />
+          <span className="text-lg font-semibold">KeepTrack</span>
+        </div>
+
+        <h1 className="mt-6 text-xl font-semibold">Connect an app</h1>
+
+        {error && (
+          <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+            {error}
+          </p>
+        )}
+        {!error && !clientName && <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">Loading…</p>}
+
         {clientName && (
           <>
-            <p className="mt-4 text-sm leading-relaxed text-gray-300">
-              <strong className="font-semibold text-gray-100">{clientName}</strong> wants to view and change your
-              tasks: list, create, edit, complete and delete them.
+            <p className="mt-4 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+              <strong className="font-semibold text-[#11131A] dark:text-gray-100">{clientName}</strong> wants to view and
+              change your tasks: list, create, edit, complete and delete them.
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-gray-300">
+            <p className="mt-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
               Approving sends access to{" "}
-              <strong className="break-all font-semibold text-gray-100">{redirectHost(params?.redirect_uri)}</strong>.
-              Only approve if you started this connection yourself.
+              <strong className="break-all font-semibold text-[#11131A] dark:text-gray-100">
+                {redirectHost(params?.redirect_uri)}
+              </strong>
+              . Only approve if you started this connection yourself.
             </p>
             <div className="mt-6 flex gap-2">
-              <Button className="flex-1" onClick={() => decide("allow")} disabled={busy}>
+              <button
+                type="button"
+                onClick={() => decide("allow")}
+                disabled={busy}
+                className="flex-1 rounded-lg bg-[#6E54F7] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50 dark:bg-[#8B74FF]"
+              >
                 Allow
-              </Button>
-              <Button className="flex-1" variant="outlined" intent="gray" onClick={() => decide("deny")} disabled={busy}>
+              </button>
+              <button
+                type="button"
+                onClick={() => decide("deny")}
+                disabled={busy}
+                className="flex-1 rounded-lg border border-black/10 px-4 py-2.5 text-sm font-semibold hover:bg-black/5 disabled:opacity-50 dark:border-white/15 dark:hover:bg-white/5"
+              >
                 Deny
-              </Button>
+              </button>
             </div>
           </>
         )}

@@ -4,7 +4,8 @@ import { getCurrentUserId, unauthorized } from "@/lib/auth";
 import { boardBelongsToUser, cleanBoardName, removeBoard, renameBoard } from "@/lib/boards";
 
 // PATCH /api/boards/:id  { name } renames the board.
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 
@@ -26,7 +27,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
 // DELETE /api/boards/:id  { action: "delete" } removes the board and its tasks.
 // { action: "move", targetId } moves its tasks to another board first.
-export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 

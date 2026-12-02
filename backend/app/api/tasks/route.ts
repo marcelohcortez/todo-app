@@ -50,7 +50,11 @@ export async function POST(req: NextRequest) {
   if (!isPriority(priority)) {
     return NextResponse.json({ error: "Invalid priority" }, { status: 400 });
   }
-  const boardId = body?.boardId ?? null;
+  const rawBoardId = body?.boardId ?? null;
+  if (rawBoardId !== null && (typeof rawBoardId !== "string" || !ObjectId.isValid(rawBoardId))) {
+    return NextResponse.json({ error: "Invalid board" }, { status: 400 });
+  }
+  const boardId: string | null = rawBoardId;
   // A friend with access to a shared board may add tasks to it too; the task is still owned by
   // whoever owns the board, same as every other task on it.
   let ownerId = userId;

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="2532" viewBox="0 0 1170 2532" fill="none">
+  <defs>
+    <radialGradient id="splash_ambient" cx="0.5" cy="0.42" r="0.52">
+      <stop offset="0%" stop-color="#8B74FF" stop-opacity="0.11" />
+      <stop offset="100%" stop-color="#0B0C10" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="kt_light_bg" x1="0" y1="0" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#ECEEF6" />
+    </linearGradient>
+    <linearGradient id="kt_light_accent" x1="45" y1="60" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7B61FF" />
+      <stop offset="100%" stop-color="#5E43EB" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1170" height="2532" fill="#0B0C10" />
+  <rect width="1170" height="2532" fill="url(#splash_ambient)" />
+
+  <!-- Centered Light-Background Logo Mark (220x220) -->
+  <g transform="translate(475, 1020)">
+    <rect x="0" y="0" width="220" height="220" rx="52" fill="url(#kt_light_bg)" />
+    <rect x="2" y="2" width="216" height="216" rx="50" stroke="#D7DBE8" stroke-width="4" />
+    <path d="M50 78 L66 94 L95 62" stroke="url(#kt_light_accent)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M116 78 H170" stroke="#141724" stroke-width="15" stroke-linecap="round" />
+    <path d="M50 122 H170" stroke="#363D54" stroke-width="15" stroke-linecap="round" />
+    <path d="M50 158 H130" stroke="#858DA4" stroke-width="15" stroke-linecap="round" />
+    <circle cx="161" cy="158" r="8.5" fill="#6E54F7" />
+  </g>
+
+  <text x="585" y="1325" text-anchor="middle" fill="#F4F5F8" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="64" font-weight="600" letter-spacing="-1.5">KeepTrack</text>
+  <text x="585" y="1386" text-anchor="middle" fill="#788096" font-family="'DM Sans', system-ui, -apple-system, sans-serif" font-size="28" font-weight="400" letter-spacing="0.4">Notes and tasks, distilled</text>
+</svg>

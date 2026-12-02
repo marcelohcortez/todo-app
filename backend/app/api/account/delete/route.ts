@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUserId, unauthorized } from "@/lib/auth";
+import bcrypt from "bcryptjs";
 import { ObjectId } from "mongodb";
-import { usersCollection } from "@/lib/users";
+import { getCurrentUserId, unauthorized } from "@/lib/auth";
+import { readJsonBody } from "@/lib/http";
+import { getDb } from "@/lib/mongodb";
 import { takeAttempt, clientIp, tooManyAttempts } from "@/lib/rateLimit";
+import { usersCollection } from "@/lib/users";
 
 const MAX_ACCOUNT_DELETION_ATTEMPTS = 5;
 const ACCOUNT_DELETION_WINDOW_SECONDS = 15 * 60; // 15 minutes
 
+// DELETE /api/account/delete?userId=<your id>  { password }
+// Permanently deletes the signed-in account and everything in it. The password is required, so a stolen
+// session alone cannot destroy the account.
 export async function DELETE(req: NextRequest) {
   // Rate limit: 5 attempts per 15 minutes per IP
   const result = await takeAttempt(
@@ -21,64 +27,46 @@ export async function DELETE(req: NextRequest) {
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 
-  // Parse the userId from the query param
-  const url = new URL(req.url);
-  const targetId = url.searchParams.get("userId");
-
-  if (!targetId || typeof targetId !== "string") {
-    return NextResponse.json(
-      { error: "userId query parameter is required" },
-      { status: 400 }
-    );
+  const targetId = new URL(req.url).searchParams.get("userId");
+  if (!targetId) {
+    return NextResponse.json({ error: "userId query parameter is required" }, { status: 400 });
   }
-
   // Ownership check: user can only delete their own account
   if (userId !== targetId) {
-    return NextResponse.json(
-      { error: "You can only delete your own account" },
-      { status: 403 }
-    );
+    return NextResponse.json({ error: "You can only delete your own account" }, { status: 403 });
+  }
+
+  const body = await readJsonBody(req).catch(() => null);
+  const password = typeof body?.password === "string" ? body.password : "";
+  const users = await usersCollection();
+  const user = await users.findOne({ _id: new ObjectId(userId) }, { projection: { passwordHash: 1 } });
+  if (!user) return unauthorized();
+  if (!password || !(await bcrypt.compare(password, user.passwordHash))) {
+    return NextResponse.json({ error: "Your password is not correct" }, { status: 400 });
   }
 
   try {
-    // Delete all user-owned resources
+    const db = await getDb();
     const userObj = new ObjectId(userId);
 
-    // Delete tasks
-    const tasksCol = (await getDb()).collection("tasks");
-    await tasksCol.deleteMany({ userId: userObj });
-
-    // Delete boards
-    const boardsCol = (await getDb()).collection("boards");
-    await boardsCol.deleteMany({ userId: userObj });
-
-    // Delete notes
-    const notesCol = (await getDb()).collection("notes");
-    await notesCol.deleteMany({ userId: userObj });
-
-    // Delete note deletions
-    const noteDeletionsCol = (await getDb()).collection("noteDeletions");
-    await noteDeletionsCol.deleteMany({ userId: userObj });
-
-    // Delete notifications
-    const notificationsCol = (await getDb()).collection("notifications");
-    await notificationsCol.deleteMany({ userId: userObj });
-
-    // Delete friends (as both requester and recipient)
-    const friendsCol = (await getDb()).collection("friends");
-    await friendsCol.deleteMany({
+    // Everything the user owns or was given access through.
+    await db.collection("tasks").deleteMany({ userId: userObj });
+    await db.collection("boards").deleteMany({ userId: userObj });
+    await db.collection("notes").deleteMany({ userId: userObj });
+    await db.collection("noteDeletions").deleteMany({ userId: userObj });
+    await db.collection("notifications").deleteMany({ userId: userObj });
+    await db.collection("friends").deleteMany({
       $or: [{ requesterId: userObj }, { recipientId: userObj }],
     });
-
-    // Delete shares (as owner and friend)
-    const sharesCol = (await getDb()).collection("shares");
-    await sharesCol.deleteMany({
+    await db.collection("shares").deleteMany({
       $or: [{ ownerId: userObj }, { friendId: userObj }],
     });
+    // OAuth connections and their codes (the access tokens for claude.ai and similar apps).
+    await db.collection("oauthTokens").deleteMany({ userId: userObj });
+    await db.collection("oauthCodes").deleteMany({ userId: userObj });
 
-    // Delete the user
-    const usersCol = await usersCollection();
-    await usersCol.deleteOne({ _id: userObj });
+    // The account itself last. Its sessions stop working at once, because getCurrentUserId needs the account.
+    await users.deleteOne({ _id: userObj });
 
     return NextResponse.json({ success: true });
   } catch (err) {
@@ -89,6 +77,3 @@ export async function DELETE(req: NextRequest) {
     );
   }
 }
-
-// Re-import getDb since it's needed for collection access
-import { getDb } from "@/lib/mongodb";

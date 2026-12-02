@@ -4,7 +4,8 @@ import { getCurrentUserId, unauthorized } from "@/lib/auth";
 import { cleanBody, deleteNote, getNote, updateNote } from "@/lib/notes";
 
 // GET /api/notes/:id
-export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 
@@ -14,7 +15,8 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
 }
 
 // PATCH /api/notes/:id  { body }
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 
@@ -28,7 +30,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 }
 
 // DELETE /api/notes/:id
-export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(_req: NextRequest, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 

@@ -1,15 +1,7 @@
 /** Validates that all required environment variables are set and valid at startup.
  * Called once by the Next.js dev server and Vercel deployments. */
 
-const REQUIRED = [
-  "MONGODB_URI",
-  "AUTH_SECRET",
-  "NEXTAUTH_SECRET",
-  "PUSHER_APP_ID",
-  "PUSHER_KEY",
-  "PUSHER_SECRET",
-  "PUSHER_CLUSTER",
-];
+const REQUIRED = ["MONGODB_URI", "AUTH_SECRET", "PUSHER_APP_ID", "PUSHER_KEY", "PUSHER_SECRET", "PUSHER_CLUSTER"];
 
 export function validateEnv(): void {
   const errors: string[] = [];
@@ -27,15 +19,6 @@ export function validateEnv(): void {
   // Validate MONGODB_URI format (basic check)
   if (process.env.MONGODB_URI && !process.env.MONGODB_URI!.startsWith("mongodb+srv://") && !process.env.MONGODB_URI!.startsWith("mongodb://")) {
     errors.push("MONGODB_URI must start with mongodb:// or mongodb+srv://");
-  }
-
-  // Validate NEXTAUTH_URL format
-  if (process.env.NEXTAUTH_URL && !/^https?:\/\/.+/.test(process.env.NEXTAUTH_URL!)) {
-    errors.push("NEXTAUTH_URL must be a valid URL (http:// or https://)");
-  }
-
-  if (process.env.NEXTAUTH_SECRET && process.env.NEXTAUTH_SECRET!.length < 32) {
-    errors.push("NEXTAUTH_SECRET must be at least 32 characters long");
   }
 
   // Validate PUSHER_CLUSTER format

@@ -1,12 +1,7 @@
-import dynamic from "next/dynamic";
-import { requireSignedIn } from "@/lib/session";
+import KeepTrackApp from "@/components/KeepTrackApp";
 
-const TaskApp = dynamic(
-  () => import("@/components/TaskApp"),
-  { ssr: false },
-);
-
-export default async function Page() {
-  await requireSignedIn();
-  return <TaskApp view="active" />;
+// The whole app is one screen with tabs. It checks the session in the browser, so it is the same page for the
+// website and the phone app.
+export default function Page() {
+  return <KeepTrackApp />;
 }

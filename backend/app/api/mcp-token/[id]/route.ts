@@ -5,7 +5,8 @@ import { LEGACY_TOKEN_ID } from "@/lib/mcp";
 import { usersCollection } from "@/lib/users";
 
 // DELETE /api/mcp-token/:id: revokes one token. Other tokens and connected apps are not affected.
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, { params: routeParams }: { params: Promise<{ id: string }> }) {
+  const params = await routeParams;
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 

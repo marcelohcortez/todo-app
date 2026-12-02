@@ -6,7 +6,8 @@ import { isStatusFilter } from "@/lib/tasks";
 
 // GET /api/shared/with-me/boards/:boardId/tasks?status=active|done|all&page=1
 // One page of a board's tasks, for a board shared with the caller (or owned by them).
-export async function GET(req: NextRequest, { params }: { params: { boardId: string } }) {
+export async function GET(req: NextRequest, { params: routeParams }: { params: Promise<{ boardId: string }> }) {
+  const params = await routeParams;
   const userId = await getCurrentUserId();
   if (!userId) return unauthorized();
 
