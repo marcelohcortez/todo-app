@@ -45,7 +45,7 @@ export function UpdateBanner() {
   };
 
   return (
-    <div role="status" className="safe-top sticky top-0 z-40 flex items-center justify-between gap-3 bg-[#6E54F7] dark:bg-[#8B74FF] px-4 py-2 text-xs font-medium text-white">
+    <div role="status" className="safe-top sticky top-0 z-40 flex items-center justify-between gap-3 bg-[#6E54F7] dark:bg-[#8B74FF] px-4 py-2 text-xs font-medium text-white dark:text-[#0B0C10]">
       <span>KeepTrack {update.version} is available.</span>
       <span className="flex items-center gap-3 shrink-0">
         <a href={update.apkUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">

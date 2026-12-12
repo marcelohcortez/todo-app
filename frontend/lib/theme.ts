@@ -11,19 +11,22 @@ const KEY = "kt_theme_v1";
  * theme colour in step. The layout's head script sets the class before the first paint, so there is no flash.
  */
 export function useTheme(): [Theme, (next: Theme) => void] {
-  const [theme, setThemeState] = useState<Theme>("dark");
+  // Null until the saved choice has been read, so the default is never applied or saved over it.
+  const [theme, setThemeState] = useState<Theme | null>(null);
 
   // Read the saved choice once the page is running in the browser (not while it is prerendered).
   useEffect(() => {
+    let saved: unknown = null;
     try {
-      const saved = window.localStorage.getItem(KEY);
-      if (saved === "light" || saved === "dark") setThemeState(JSON.parse(saved) as Theme);
+      saved = JSON.parse(window.localStorage.getItem(KEY) ?? "null");
     } catch {
-      // Storage unavailable: keep the default.
+      // Storage unavailable or unreadable: keep the default.
     }
+    setThemeState(saved === "light" ? "light" : "dark");
   }, []);
 
   useEffect(() => {
+    if (!theme) return;
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0B0C10" : "#F7F8FC");
@@ -35,5 +38,5 @@ export function useTheme(): [Theme, (next: Theme) => void] {
   }, [theme]);
 
   const setTheme = useCallback((next: Theme) => setThemeState(next), []);
-  return [theme, setTheme];
+  return [theme ?? "dark", setTheme];
 }

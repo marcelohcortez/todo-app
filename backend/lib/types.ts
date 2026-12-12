@@ -138,3 +138,54 @@ export interface ShareDoc {
   itemId: ObjectId;
   createdAt: Date;
 }
+
+// ---- Diary ----
+
+// A note on one day. startTime is null for a free note; a timed note may also have an endTime.
+export interface DiaryNote {
+  id: string;
+  date: string; // YYYY-MM-DD
+  content: string;
+  startTime: string | null; // HH:mm
+  endTime: string | null; // HH:mm
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DiaryNoteDoc extends Omit<DiaryNote, "id" | "createdAt" | "updatedAt"> {
+  _id: ObjectId;
+  userId: ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ScheduledEvent {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:mm
+  endTime: string | null;
+  comments: string;
+  mapsLink: string;
+  category: string;
+  /** IANA zone the date and time were entered in, such as "Europe/Stockholm". */
+  timeZone: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScheduledEventDoc extends Omit<ScheduledEvent, "id" | "createdAt" | "updatedAt"> {
+  _id: ObjectId;
+  userId: ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// An event category the user added. The built-in ones are not stored.
+export interface DiaryCategoryDoc {
+  _id: ObjectId;
+  userId: ObjectId;
+  name: string;
+  key: string; // name in lower case, unique per user
+  createdAt: Date;
+}

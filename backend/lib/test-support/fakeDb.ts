@@ -24,6 +24,10 @@ function matchesValue(docValue: unknown, condition: unknown): boolean {
     if ("$lte" in c && docValue instanceof Date) return docValue.getTime() <= (c.$lte as Date).getTime();
     if ("$gt" in c && docValue instanceof Date) return docValue.getTime() > (c.$gt as Date).getTime();
     if ("$gte" in c && docValue instanceof Date) return docValue.getTime() >= (c.$gte as Date).getTime();
+    // Text ranges, such as the diary dates.
+    if (("$gte" in c || "$lte" in c) && typeof docValue === "string") {
+      return (!("$gte" in c) || docValue >= (c.$gte as string)) && (!("$lte" in c) || docValue <= (c.$lte as string));
+    }
     if ("$regex" in c) {
       const flags = typeof c.$options === "string" ? c.$options : undefined;
       return new RegExp(c.$regex as string, flags).test(String(docValue ?? ""));

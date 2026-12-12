@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { CheckSquare, FileText, Flag, Share2, X } from "lucide-react";
+import { Flag, Share2, X } from "lucide-react";
 import type { Board, Friend, Note, Priority, Task } from "@/lib/types";
 import MicButton from "./MicButton";
 
@@ -63,7 +63,7 @@ const inputClass =
 const cancelClass =
   "min-h-[44px] md:min-h-[38px] px-4 rounded-xl text-sm font-medium text-[#4B5263] dark:text-[#A1A7B5] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] transition-colors whitespace-nowrap";
 const saveClass =
-  "min-h-[44px] md:min-h-[38px] px-5 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-40 disabled:pointer-events-none text-sm font-medium text-white transition-colors whitespace-nowrap";
+  "min-h-[44px] md:min-h-[38px] px-5 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-40 disabled:pointer-events-none text-sm font-medium text-white dark:text-[#0B0C10] transition-colors whitespace-nowrap";
 
 // ---------- task ----------
 
@@ -436,50 +436,6 @@ export function MobileOptionsSheet({ open, theme, onToggleTheme, onClose, onSele
             className="w-full min-h-[48px] rounded-xl text-sm font-medium text-[#DC2626] dark:text-[#F87171] hover:bg-[#DC2626]/10 dark:hover:bg-[#F87171]/10 transition-colors"
           >
             Log out
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-interface MobileCreateSheetProps {
-  open: boolean;
-  onClose: () => void;
-  onCreateTask: () => void;
-  onCreateNote: () => void;
-}
-
-export function MobileCreateSheet({ open, onClose, onCreateTask, onCreateNote }: MobileCreateSheetProps) {
-  if (!open) return null;
-
-  const tile = "min-h-[84px] rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-[#F7F8FC] dark:bg-[#161922] p-4 flex flex-col items-center justify-center gap-2 text-sm font-medium text-[#11131A] dark:text-[#F4F5F8] hover:border-[#6E54F7]/50 dark:hover:border-[#8B74FF]/50 transition-colors";
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/50 dark:bg-black/70 backdrop-blur-sm md:hidden" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Create new item"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full rounded-t-3xl bg-white dark:bg-[#111318] border-t border-black/[0.08] dark:border-white/[0.08] px-5 pt-3 pb-7 shadow-2xl"
-      >
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-black/15 dark:bg-white/15" />
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-lg font-semibold text-[#11131A] dark:text-[#F4F5F8]">Create</h2>
-          <button type="button" onClick={onClose} className="min-h-[44px] px-3 text-sm font-medium text-[#4B5263] dark:text-[#A1A7B5] hover:text-[#11131A] dark:hover:text-[#F4F5F8]">
-            Cancel
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => { onClose(); onCreateTask(); }} className={tile}>
-            <CheckSquare className="w-5 h-5 text-[#6E54F7] dark:text-[#8B74FF]" />
-            New task
-          </button>
-          <button type="button" onClick={() => { onClose(); onCreateNote(); }} className={tile}>
-            <FileText className="w-5 h-5 text-[#6E54F7] dark:text-[#8B74FF]" />
-            New note
           </button>
         </div>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bell, CheckCircle2, ChevronDown, FileText, Home, MoreHorizontal, Moon, Plus, Sun } from "lucide-react";
+import { Bell, Calendar, CheckCircle2, ChevronDown, FileText, Home, MoreHorizontal, Moon, Sun } from "lucide-react";
 import { ApiError, messageOf, setUnauthorizedHandler } from "@/lib/api";
 import { APP_VERSION } from "@/lib/appVersion";
 import { isNativeApp, apiBase } from "@/lib/native";
@@ -24,6 +24,7 @@ import { refreshWidgets, syncWidgetSession } from "@/lib/widget";
 import { useTheme } from "@/lib/theme";
 import { useLiveRefresh } from "@/lib/realtime";
 import { useLoad } from "@/lib/useLoad";
+import { toIsoDate } from "@/lib/diary";
 import { formatDateTime } from "@/lib/format";
 import type { AppNotification, Me, Note, Priority, Task, ShareKind, Board } from "@/lib/types";
 import type { AppActions } from "./appContext";
@@ -35,10 +36,11 @@ import { NotesView } from "./NotesView";
 import { SharedView } from "./SharedView";
 import { FriendsView } from "./FriendsView";
 import { SettingsView } from "./SettingsView";
+import { DiaryView } from "./DiaryView";
 import { UpdateBanner } from "./UpdateBanner";
-import { MobileCreateSheet, MobileOptionsSheet, NoteModal, ShareModal, TaskModal, type MobileOptionAction } from "./Modals";
+import { MobileOptionsSheet, NoteModal, ShareModal, TaskModal, type MobileOptionAction } from "./Modals";
 
-type Tab = "todo" | "notes" | "done" | "shared" | "friends" | "settings";
+type Tab = "todo" | "notes" | "diary" | "done" | "shared" | "friends" | "settings";
 type AuthState = "checking" | "signedOut" | "signedIn";
 
 interface ShareTarget {
@@ -55,12 +57,13 @@ export default function KeepTrackApp() {
   const [theme, setTheme] = useTheme();
   const [tab, setTab] = useState<Tab>("todo");
   const [rev, setRev] = useState(0);
+  // Kept here so the Diary stays on the same day when the user looks at another tab and comes back.
+  const [diaryDate, setDiaryDate] = useState(() => toIsoDate(new Date()));
   const [toast, setToast] = useState<string | null>(null);
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [mobileOptionsOpen, setMobileOptionsOpen] = useState(false);
-  const [mobileCreateOpen, setMobileCreateOpen] = useState(false);
   const optionsRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
@@ -246,6 +249,7 @@ export default function KeepTrackApp() {
     { id: "notes", label: "Notes" },
     { id: "done", label: "Done" },
     { id: "shared", label: "Shared" },
+    { id: "diary", label: "Diary" },
   ];
 
   const notificationPanel = (
@@ -262,7 +266,7 @@ export default function KeepTrackApp() {
             return (
               <button key={n.id} type="button" onClick={() => goFromNotification(go)} className="w-full text-left px-4 py-3 space-y-1 hover:bg-black/[0.03] dark:hover:bg-white/[0.03]">
                 <p className="text-xs leading-relaxed text-[#11131A] dark:text-[#E6E8F0]">{text}</p>
-                <p className="font-mono text-[11px] tabular-nums text-[#646B7D] dark:text-[#6B7280]">{formatDateTime(n.createdAt)}</p>
+                <p className="font-mono text-[11px] tabular-nums text-[#646B7D] dark:text-[#8A92A6]">{formatDateTime(n.createdAt)}</p>
               </button>
             );
           })
@@ -445,6 +449,15 @@ export default function KeepTrackApp() {
           />
         )}
         {tab === "shared" && <SharedView rev={rev} actions={actions} />}
+        {tab === "diary" && (
+          <DiaryView
+            date={diaryDate}
+            onDateChange={setDiaryDate}
+            rev={rev}
+            actions={actions}
+            isNative={isNativeApp()}
+          />
+        )}
         {tab === "friends" && <FriendsView rev={rev} actions={actions} />}
         {tab === "settings" && (
           <SettingsView
@@ -467,25 +480,19 @@ export default function KeepTrackApp() {
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         className="md:hidden fixed bottom-0 inset-x-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom))] bg-[#F7F8FC]/94 dark:bg-[#0B0C10]/94 backdrop-blur-xl border-t border-black/[0.08] dark:border-white/[0.08] grid grid-cols-5 items-center px-1"
       >
-        <button type="button" onClick={() => setTab("todo")} className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === "todo" ? "text-[#5E43EB] dark:text-[#A694FF]" : "text-[#646B7D] dark:text-[#788096]"}`}>
+        <button type="button" onClick={() => setTab("todo")} aria-current={tab === "todo" ? "page" : undefined} className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === "todo" ? "text-[#5E43EB] dark:text-[#A694FF]" : "text-[#646B7D] dark:text-[#788096]"}`}>
           <Home className="w-5 h-5" />
           <span className="text-[10.5px] font-medium tracking-tight">To do</span>
         </button>
-        <button type="button" onClick={() => setTab("notes")} className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === "notes" ? "text-[#5E43EB] dark:text-[#A694FF]" : "text-[#646B7D] dark:text-[#788096]"}`}>
+        <button type="button" onClick={() => setTab("notes")} aria-current={tab === "notes" ? "page" : undefined} className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === "notes" ? "text-[#5E43EB] dark:text-[#A694FF]" : "text-[#646B7D] dark:text-[#788096]"}`}>
           <FileText className="w-5 h-5" />
           <span className="text-[10.5px] font-medium tracking-tight">Notes</span>
         </button>
-        <div className="flex items-center justify-center">
-          <button
-            type="button"
-            onClick={() => (tab === "notes" ? openNoteModal(null) : tab === "todo" || tab === "done" ? openTaskModal(null) : setMobileCreateOpen(true))}
-            aria-label={tab === "notes" ? "New note" : "New task"}
-            className="w-11 h-11 rounded-2xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[#6E54F7]/25 dark:shadow-[#8B74FF]/25 transition-all"
-          >
-            <Plus className="w-5 h-5 stroke-[2.25]" />
-          </button>
-        </div>
-        <button type="button" onClick={() => setTab("done")} className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === "done" ? "text-[#5E43EB] dark:text-[#A694FF]" : "text-[#646B7D] dark:text-[#788096]"}`}>
+        <button type="button" onClick={() => setTab("diary")} aria-current={tab === "diary" ? "page" : undefined} className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === "diary" ? "text-[#5E43EB] dark:text-[#A694FF]" : "text-[#646B7D] dark:text-[#788096]"}`}>
+          <Calendar className="w-5 h-5" aria-hidden="true" />
+          <span className="text-[10.5px] font-medium tracking-tight">Diary</span>
+        </button>
+        <button type="button" onClick={() => setTab("done")} aria-current={tab === "done" ? "page" : undefined} className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 transition-colors ${tab === "done" ? "text-[#5E43EB] dark:text-[#A694FF]" : "text-[#646B7D] dark:text-[#788096]"}`}>
           <CheckCircle2 className="w-5 h-5" />
           <span className="text-[10.5px] font-medium tracking-tight">Done</span>
         </button>
@@ -516,13 +523,6 @@ export default function KeepTrackApp() {
       />
 
       <MobileOptionsSheet open={mobileOptionsOpen} theme={theme} onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")} onClose={() => setMobileOptionsOpen(false)} onSelect={onMobileOption} />
-
-      <MobileCreateSheet
-        open={mobileCreateOpen}
-        onClose={() => setMobileCreateOpen(false)}
-        onCreateTask={() => openTaskModal(null)}
-        onCreateNote={() => openNoteModal(null)}
-      />
 
       {toast && (
         <div role="status" aria-live="polite" className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6 right-4 md:right-6 z-50 rounded-xl border border-black/[0.08] dark:border-white/[0.1] bg-white dark:bg-[#161922] px-4 py-2.5 text-xs font-medium text-[#11131A] dark:text-[#F4F5F8] shadow-xl max-w-[calc(100vw-2rem)]">

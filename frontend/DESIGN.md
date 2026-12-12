@@ -16,8 +16,17 @@ The UI comes from the `new-layout` prototype. The page is one screen with tabs, 
 - Colours: background `#F7F8FC` (light) and `#0B0C10` (dark); accent `#6E54F7` (light) and `#8B74FF` (dark). Dark mode is the `dark` class on `<html>`. The choice is stored in `localStorage` as `kt_theme_v1`, and `app/layout.tsx` sets the class before the first paint.
 - Fonts: DM Sans (text), Plus Jakarta Sans (headings), JetBrains Mono (numbers and codes).
 - Tailwind v4 with the theme in `app/globals.css`.
-- Phone layout: a bottom bar (To do, Notes, +, Done, Options) and a top header with safe-area padding. Inputs are 16px so iOS and Android do not zoom on focus.
+- Phone layout: a bottom bar (To do, Notes, Diary, Done, Options) and a top header with safe-area padding. Inputs are 16px so iOS and Android do not zoom on focus.
 - Desktop layout: a tab row in the header and a board rail on the To do tab.
+
+## Diary
+
+- `DiaryView` (day and calendar views), `DiaryCalendar` (month grid with keyboard support), `DiaryModals`
+  (native `<dialog>`). Layout from the `layout-v3` prototype, without its Google Calendar parts.
+- `diaryStyles.ts` darkens or lightens a few of the app's colours so the Diary meets WCAG AA contrast.
+- `.ics` downloads are hidden in the Android app, whose WebView cannot save them.
+- A daily note is free, or recorded at a time (filled in with the time now), with an optional end.
+- Event email reminders are not built yet, so no screen offers them.
 
 ## Behaviour
 

@@ -38,7 +38,7 @@ export function NotesView({ rev, actions, onNewNote, onEditNote, onShareNote }: 
           <h1 className="font-display text-2xl font-semibold tracking-tight text-[#11131A] dark:text-[#F4F5F8] truncate">
             Notes
           </h1>
-          <span className="font-mono text-xs tabular-nums text-[#646B7D] dark:text-[#6B7280] whitespace-nowrap">
+          <span className="font-mono text-xs tabular-nums text-[#646B7D] dark:text-[#8A92A6] whitespace-nowrap">
             {total} {total === 1 ? "note" : "notes"}
           </span>
         </div>
@@ -46,7 +46,7 @@ export function NotesView({ rev, actions, onNewNote, onEditNote, onShareNote }: 
         <button
           type="button"
           onClick={onNewNote}
-          className="h-10 px-4 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] text-sm font-medium text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+          className="h-10 px-4 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] text-sm font-medium text-white dark:text-[#0B0C10] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>New note</span>
@@ -54,7 +54,7 @@ export function NotesView({ rev, actions, onNewNote, onEditNote, onShareNote }: 
       </div>
 
       <div className="relative">
-        <Search className="w-4 h-4 text-[#8D95A7] dark:text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+        <Search className="w-4 h-4 text-[#8D95A7] dark:text-[#8A92A6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
         <input
           type="search"
           value={search}
@@ -92,7 +92,7 @@ export function NotesView({ rev, actions, onNewNote, onEditNote, onShareNote }: 
             <button
               type="button"
               onClick={onNewNote}
-              className="h-10 px-4 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] text-sm font-medium text-white transition-colors"
+              className="h-10 px-4 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] text-sm font-medium text-white dark:text-[#0B0C10] transition-colors"
             >
               Write your first note
             </button>
@@ -125,7 +125,7 @@ export function NotesView({ rev, actions, onNewNote, onEditNote, onShareNote }: 
                     {displayContent}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums text-[#646B7D] dark:text-[#6B7280]">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums text-[#646B7D] dark:text-[#8A92A6]">
                     <span>Added {formatDateTime(note.createdAt)}</span>
                     {edited && (
                       <>
@@ -151,7 +151,7 @@ export function NotesView({ rev, actions, onNewNote, onEditNote, onShareNote }: 
                     type="button"
                     onClick={() => onEditNote(note)}
                     aria-label="Edit note"
-                    className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#6B7280] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
+                    className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#8A92A6] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -159,7 +159,7 @@ export function NotesView({ rev, actions, onNewNote, onEditNote, onShareNote }: 
                     type="button"
                     onClick={() => onShareNote(note)}
                     aria-label="Share note"
-                    className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#6B7280] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
+                    className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#8A92A6] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
                   >
                     <Share2 className="w-4 h-4" />
                   </button>
@@ -167,7 +167,7 @@ export function NotesView({ rev, actions, onNewNote, onEditNote, onShareNote }: 
                     type="button"
                     onClick={() => actions.act(() => deleteNote(note.id), "Note deleted")}
                     aria-label="Delete note"
-                    className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#6B7280] hover:text-[#DC2626] dark:hover:text-[#F87171] hover:bg-[#DC2626]/10 dark:hover:bg-[#F87171]/10 transition-colors"
+                    className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#8A92A6] hover:text-[#DC2626] dark:hover:text-[#F87171] hover:bg-[#DC2626]/10 dark:hover:bg-[#F87171]/10 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

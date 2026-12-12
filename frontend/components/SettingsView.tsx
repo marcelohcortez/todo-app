@@ -37,7 +37,7 @@ interface SettingsViewProps {
 const fieldClass =
   "w-full h-11 md:h-10 rounded-xl bg-[#F7F8FC] dark:bg-[#0B0C10] border border-black/[0.1] dark:border-white/[0.09] px-3.5 text-base md:text-sm text-[#11131A] dark:text-[#F4F5F8] placeholder:text-[#8D95A7] dark:placeholder:text-[#5B6275] focus:border-[#6E54F7] dark:focus:border-[#8B74FF] focus:outline-none transition-colors";
 const primaryButton =
-  "h-11 md:h-10 px-5 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-40 disabled:pointer-events-none text-sm font-medium text-white transition-colors whitespace-nowrap";
+  "h-11 md:h-10 px-5 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-40 disabled:pointer-events-none text-sm font-medium text-white dark:text-[#0B0C10] transition-colors whitespace-nowrap";
 const dangerText =
   "min-h-[44px] md:min-h-[34px] px-3 rounded-lg text-xs font-medium text-[#DC2626] dark:text-[#F87171] hover:bg-[#DC2626]/10 dark:hover:bg-[#F87171]/10 transition-colors whitespace-nowrap shrink-0";
 const quietText =

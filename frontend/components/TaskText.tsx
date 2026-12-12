@@ -15,7 +15,7 @@ export function TaskText({ text, done = false }: TaskTextProps) {
     <p
       className={`text-[14.5px] leading-[1.55] break-words whitespace-pre-wrap ${
         done
-          ? "line-through text-[#8D95A7] dark:text-[#6B7280]"
+          ? "line-through text-[#8D95A7] dark:text-[#8A92A6]"
           : "text-[#11131A] dark:text-[#F3F4F6]"
       }`}
     >
@@ -30,7 +30,7 @@ export function TaskText({ text, done = false }: TaskTextProps) {
               onClick={(e) => e.stopPropagation()}
               className={`underline underline-offset-3 transition-colors break-all ${
                 done
-                  ? "decoration-black/15 dark:decoration-white/15 text-[#8D95A7] dark:text-[#6B7280]"
+                  ? "decoration-black/15 dark:decoration-white/15 text-[#8D95A7] dark:text-[#8A92A6]"
                   : "decoration-[#6E54F7]/30 dark:decoration-white/20 text-[#5E43EB] hover:text-[#4C32D6] hover:decoration-[#5E43EB] dark:text-[#C4B8FF] dark:hover:text-[#DDD6FE] dark:hover:decoration-[#8B74FF]"
               }`}
             >

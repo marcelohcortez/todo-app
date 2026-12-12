@@ -97,7 +97,7 @@ export function LoginScreen({ theme, onToggleTheme, onSignedIn }: LoginScreenPro
           <button
             type="submit"
             disabled={busy}
-            className="w-full h-11 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-60 text-sm font-medium text-white transition-colors"
+            className="w-full h-11 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-60 text-sm font-medium text-white dark:text-[#0B0C10] transition-colors"
           >
             {busy ? "Signing in…" : "Sign in"}
           </button>

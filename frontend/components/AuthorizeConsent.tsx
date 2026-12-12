@@ -98,7 +98,7 @@ export default function AuthorizeConsent() {
                 type="button"
                 onClick={() => decide("allow")}
                 disabled={busy}
-                className="flex-1 rounded-lg bg-[#6E54F7] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50 dark:bg-[#8B74FF]"
+                className="flex-1 rounded-lg bg-[#6E54F7] px-4 py-2.5 text-sm font-semibold text-white dark:text-[#0B0C10] hover:opacity-90 disabled:opacity-50 dark:bg-[#8B74FF]"
               >
                 Allow
               </button>

@@ -71,6 +71,11 @@ may move a task between boards, even via MCP).
 `mcp.sharing.test.ts` (the last of these specifically pins down that a friend with only a share
 can't reassign a task via the MCP tools).
 
+## Diary
+
+- Every read and write is filtered by the signed-in user; nothing in the Diary can be shared.
+- Maps links are stored only when they start with `http://` or `https://`.
+
 ## MCP tokens
 
 **What:** Personal API tokens for MCP clients are generated as 32 random bytes

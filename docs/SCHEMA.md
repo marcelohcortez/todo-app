@@ -130,6 +130,22 @@ at each call site.
 - Access tokens, 90-day TTL. `createdAt` is missing on tokens issued before the field was added.
 - Indexes: `{ tokenHash: 1 }` unique, `{ expiresAt: 1 }` with `expireAfterSeconds: 0`.
 
+## `diary_notes`
+
+`userId`, `date` (`YYYY-MM-DD`), `content`, `startTime` / `endTime` (`HH:mm` or null), `createdAt`, `updatedAt`.
+Index: `{ userId, date }`.
+
+## `diary_events`
+
+`userId`, `title`, `date`, `time`, `endTime`, `comments`, `mapsLink`, `category` (the name), `timeZone`,
+`createdAt`, `updatedAt`.
+Index: `{ userId, date }`.
+
+## `diary_categories`
+
+Categories the user added: `userId`, `name`, `key` (lower case). Unique on `{ userId, key }`. The five built-in
+ones are not stored. They are unrelated to to-do boards.
+
 ## Relations
 
 ```

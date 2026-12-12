@@ -7,6 +7,9 @@ import type {
   AppNotification,
   Board,
   Connection,
+  Diary,
+  DiaryNote,
+  ScheduledEvent,
   FriendState,
   Me,
   McpToken,
@@ -106,6 +109,42 @@ export async function updateNote(id: string, body: string): Promise<Note> {
 
 export async function deleteNote(id: string): Promise<void> {
   await apiRequest(`/api/notes/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+// ---- diary ----
+
+export type DiaryNoteInput = Pick<DiaryNote, "date" | "content" | "startTime" | "endTime">;
+export type ScheduledEventInput = Pick<
+  ScheduledEvent,
+  "title" | "date" | "time" | "endTime" | "comments" | "mapsLink" | "category" | "timeZone"
+>;
+/** The diary between two dates, or all of it. */
+export async function fetchDiary(from?: string, to?: string): Promise<Diary> {
+  return apiRequest<Diary>(from && to ? `/api/diary?from=${from}&to=${to}` : "/api/diary");
+}
+
+export async function createDiaryNote(input: DiaryNoteInput): Promise<void> {
+  await apiRequest("/api/diary/notes", { json: input });
+}
+
+export async function updateDiaryNote(id: string, input: DiaryNoteInput): Promise<void> {
+  await apiRequest(`/api/diary/notes/${encodeURIComponent(id)}`, { method: "PATCH", json: input });
+}
+
+export async function deleteDiaryNote(id: string): Promise<void> {
+  await apiRequest(`/api/diary/notes/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export async function createEvent(input: ScheduledEventInput): Promise<void> {
+  await apiRequest("/api/diary/events", { json: input });
+}
+
+export async function updateEvent(id: string, input: ScheduledEventInput): Promise<void> {
+  await apiRequest(`/api/diary/events/${encodeURIComponent(id)}`, { method: "PATCH", json: input });
+}
+
+export async function deleteEvent(id: string): Promise<void> {
+  await apiRequest(`/api/diary/events/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 // ---- sharing ----

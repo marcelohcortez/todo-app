@@ -55,6 +55,18 @@ one. Error responses are always `{ "error": "message" }` with an appropriate sta
 | `DELETE /api/notes/:id` | session | — | `{ ok: true }`. Also writes a 90-day deletion record so the vault sync script can remove it there. |
 | `GET /api/notes/sync` | session | `?since=<ISO time>` | `{ notes, deleted, serverTime }`. Without `since`, every note and no deletions. Used by the (not yet implemented) vault sync script — see README. |
 
+## Diary
+
+Private to each user; nothing in the Diary can be shared. Dates are `YYYY-MM-DD`, times `HH:mm`.
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/diary?from=&to=` | `{ notes, events, categories }` for the range (both days included). Without a range, everything. |
+| `POST /api/diary/notes` | `{ date, content, startTime?, endTime? }`. No `startTime` means a free note. |
+| `PATCH`, `DELETE /api/diary/notes/:id` | Replace or delete a note. |
+| `POST /api/diary/events` | `{ title, date, time, endTime?, comments?, mapsLink?, category, timeZone }`. A new category name is added to the user's categories. Returns `{ event }`. |
+| `PATCH`, `DELETE /api/diary/events/:id` | Replace or delete an event. |
+
 ## Friends
 
 | Method & path | Auth | Body | Response |

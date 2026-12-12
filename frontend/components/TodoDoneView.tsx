@@ -121,7 +121,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
             <button
               type="submit"
               disabled={!newBoardName.trim()}
-              className="w-full h-8 rounded-lg bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-40 disabled:pointer-events-none text-xs font-medium text-white transition-colors"
+              className="w-full h-8 rounded-lg bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-40 disabled:pointer-events-none text-xs font-medium text-white dark:text-[#0B0C10] transition-colors"
             >
               Create board
             </button>
@@ -139,7 +139,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
             }`}
           >
             <span className="truncate">All boards</span>
-            <span className="font-mono text-xs tabular-nums text-[#646B7D] dark:text-[#6B7280]">{allCount}</span>
+            <span className="font-mono text-xs tabular-nums text-[#646B7D] dark:text-[#8A92A6]">{allCount}</span>
           </button>
 
           {(boards ?? []).map((board) => (
@@ -159,7 +159,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
                 }`}
               >
                 <span className="truncate">{board.name}</span>
-                <span className="font-mono text-xs tabular-nums text-[#646B7D] dark:text-[#6B7280] ml-2">
+                <span className="font-mono text-xs tabular-nums text-[#646B7D] dark:text-[#8A92A6] ml-2">
                   {countFor(board)}
                 </span>
               </button>
@@ -184,7 +184,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
             <h1 className="font-display text-2xl font-semibold tracking-tight text-[#11131A] dark:text-[#F4F5F8] truncate">
               {mode === "todo" ? "To do" : "Done"}
             </h1>
-            <span className="font-mono text-xs tabular-nums text-[#646B7D] dark:text-[#6B7280] whitespace-nowrap">
+            <span className="font-mono text-xs tabular-nums text-[#646B7D] dark:text-[#8A92A6] whitespace-nowrap">
               {total} {total === 1 ? "task" : "tasks"}
             </span>
           </div>
@@ -193,7 +193,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
             <button
               type="button"
               onClick={onNewTask}
-              className="h-10 px-4 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] text-sm font-medium text-white inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+              className="h-10 px-4 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] text-sm font-medium text-white dark:text-[#0B0C10] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               <span>New task</span>
@@ -202,7 +202,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
         </div>
 
         <div className="relative">
-          <Search className="w-4 h-4 text-[#8D95A7] dark:text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+          <Search className="w-4 h-4 text-[#8D95A7] dark:text-[#8A92A6] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
             type="search"
             value={search}
@@ -266,7 +266,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
               <button
                 type="submit"
                 disabled={!newBoardName.trim()}
-                className="h-10 px-4 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-40 text-xs font-medium text-white whitespace-nowrap"
+                className="h-10 px-4 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-40 text-xs font-medium text-white dark:text-[#0B0C10] whitespace-nowrap"
               >
                 Create board
               </button>
@@ -283,7 +283,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
               <button
                 type="button"
                 onClick={onNewTask}
-                className="h-10 px-4 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] text-sm font-medium text-white transition-colors"
+                className="h-10 px-4 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] text-sm font-medium text-white dark:text-[#0B0C10] transition-colors"
               >
                 Create your first task
               </button>
@@ -333,13 +333,13 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
                         <span className="text-[#646B7D] dark:text-[#788096]">Normal</span>
                       )}
                       <span className="text-[#CBD0DC] dark:text-[#4B5263]" aria-hidden="true">·</span>
-                      <span className="font-mono text-[11px] tabular-nums text-[#646B7D] dark:text-[#6B7280]">
+                      <span className="font-mono text-[11px] tabular-nums text-[#646B7D] dark:text-[#8A92A6]">
                         Added {formatDateTime(task.createdAt)}
                       </span>
                       {task.completed && task.completedAt && (
                         <>
                           <span className="text-[#CBD0DC] dark:text-[#4B5263]" aria-hidden="true">·</span>
-                          <span className="font-mono text-[11px] tabular-nums text-[#646B7D] dark:text-[#6B7280]">
+                          <span className="font-mono text-[11px] tabular-nums text-[#646B7D] dark:text-[#8A92A6]">
                             Completed {formatDateTime(task.completedAt)}
                           </span>
                         </>
@@ -352,7 +352,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
                       type="button"
                       onClick={() => onEditTask(task)}
                       aria-label="Edit task"
-                      className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#6B7280] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
+                      className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#8A92A6] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
@@ -360,7 +360,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
                       type="button"
                       onClick={() => onShareTask(task)}
                       aria-label="Share task"
-                      className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#6B7280] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
+                      className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#8A92A6] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
                     >
                       <Share2 className="w-4 h-4" />
                     </button>
@@ -368,7 +368,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
                       type="button"
                       onClick={() => removeTask(task)}
                       aria-label="Delete task"
-                      className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#6B7280] hover:text-[#DC2626] dark:hover:text-[#F87171] hover:bg-[#DC2626]/10 dark:hover:bg-[#F87171]/10 transition-colors"
+                      className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#8A92A6] hover:text-[#DC2626] dark:hover:text-[#F87171] hover:bg-[#DC2626]/10 dark:hover:bg-[#F87171]/10 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

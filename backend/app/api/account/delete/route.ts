@@ -53,14 +53,18 @@ export async function DELETE(req: NextRequest) {
     await db.collection("tasks").deleteMany({ userId: userObj });
     await db.collection("boards").deleteMany({ userId: userObj });
     await db.collection("notes").deleteMany({ userId: userObj });
-    await db.collection("noteDeletions").deleteMany({ userId: userObj });
+    await db.collection("note_deletions").deleteMany({ userId: userObj });
     await db.collection("notifications").deleteMany({ userId: userObj });
-    await db.collection("friends").deleteMany({
+    await db.collection("friendships").deleteMany({
       $or: [{ requesterId: userObj }, { recipientId: userObj }],
     });
     await db.collection("shares").deleteMany({
       $or: [{ ownerId: userObj }, { friendId: userObj }],
     });
+    // The diary.
+    await db.collection("diary_notes").deleteMany({ userId: userObj });
+    await db.collection("diary_events").deleteMany({ userId: userObj });
+    await db.collection("diary_categories").deleteMany({ userId: userObj });
     // OAuth connections and their codes (the access tokens for claude.ai and similar apps).
     await db.collection("oauthTokens").deleteMany({ userId: userObj });
     await db.collection("oauthCodes").deleteMany({ userId: userObj });

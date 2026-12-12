@@ -133,3 +133,35 @@ export interface Me {
   email: string;
   isAdmin: boolean;
 }
+
+// ---- diary ----
+
+export interface DiaryNote {
+  id: string;
+  date: string; // YYYY-MM-DD
+  content: string;
+  startTime: string | null; // HH:mm, null for a free note
+  endTime: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScheduledEvent {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:mm
+  endTime: string | null;
+  comments: string;
+  mapsLink: string;
+  category: string;
+  timeZone: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Diary {
+  notes: DiaryNote[];
+  events: ScheduledEvent[];
+  categories: string[];
+}

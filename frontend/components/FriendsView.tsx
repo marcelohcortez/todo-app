@@ -75,7 +75,7 @@ export function FriendsView({ rev, actions }: FriendsViewProps) {
           <button
             type="submit"
             disabled={!email.trim()}
-            className="h-11 md:h-10 px-5 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-40 disabled:pointer-events-none text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0"
+            className="h-11 md:h-10 px-5 rounded-xl bg-[#6E54F7] hover:bg-[#5D43E8] dark:bg-[#8B74FF] dark:hover:bg-[#9D8AFF] disabled:opacity-40 disabled:pointer-events-none text-sm font-medium text-white dark:text-[#0B0C10] transition-colors whitespace-nowrap shrink-0"
           >
             Add friend
           </button>
