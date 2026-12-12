@@ -6,6 +6,7 @@ import { messageOf } from "@/lib/api";
 import { deviceTimeZone } from "@/lib/diary";
 import type { DiaryNoteInput, ScheduledEventInput } from "@/lib/keeptrackApi";
 import type { DiaryNote, ScheduledEvent } from "@/lib/types";
+import MicButton from "./MicButton";
 import { field, iconButton, label, linkButton, primaryButton, textBody, textStrong } from "./diaryStyles";
 
 /**
@@ -88,6 +89,45 @@ function FormFooter({ saving, error, submitLabel, onClose }: { saving: boolean; 
   );
 }
 
+/** A text field with a microphone beside it. Speech is added after what is already there. */
+function Dictation({
+  target,
+  value,
+  maxLength,
+  onChange,
+  children,
+}: {
+  target: string;
+  value: string;
+  maxLength: number;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  const spokenPrefix = useRef("");
+  const [error, setError] = useState("");
+
+  return (
+    <>
+      <div className="flex items-start gap-1">
+        {children}
+        <MicButton
+          target={target}
+          onStart={() => {
+            spokenPrefix.current = value.trim() ? `${value.trimEnd()} ` : "";
+          }}
+          onResult={(text) => onChange((spokenPrefix.current + text).slice(0, maxLength))}
+          onError={setError}
+        />
+      </div>
+      {error && (
+        <p role="alert" className="mt-1.5 text-xs font-medium text-[#B91C1C] dark:text-[#F87171]">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
 export function DiaryNoteModal({
   note,
   defaultDate,
@@ -149,16 +189,18 @@ export function DiaryNoteModal({
 
         <div>
           <label htmlFor="diary-note-content" className={label}>Note</label>
-          <textarea
-            id="diary-note-content"
-            data-autofocus
-            rows={5}
-            required
-            maxLength={20000}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            className={`${field} py-2.5 leading-relaxed resize-y`}
-          />
+          <Dictation target="note" value={content} maxLength={20000} onChange={setContent}>
+            <textarea
+              id="diary-note-content"
+              data-autofocus
+              rows={5}
+              required
+              maxLength={20000}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              className={`${field} min-w-0 flex-1 py-2.5 leading-relaxed resize-y`}
+            />
+          </Dictation>
         </div>
 
         <FormFooter saving={form.saving} error={form.error} submitLabel={note ? "Save changes" : "Save daily note"} onClose={onClose} />
@@ -213,7 +255,9 @@ export function ScheduledEventModal({
       <form onSubmit={form.submit} className="space-y-4">
         <div>
           <label htmlFor="event-title" className={label}>Title</label>
-          <input id="event-title" data-autofocus type="text" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} className={field} />
+          <Dictation target="title" value={title} maxLength={200} onChange={setTitle}>
+            <input id="event-title" data-autofocus type="text" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} className={`${field} min-w-0 flex-1`} />
+          </Dictation>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -258,7 +302,9 @@ export function ScheduledEventModal({
 
         <div>
           <label htmlFor="event-comments" className={label}>Comments (optional)</label>
-          <textarea id="event-comments" rows={3} maxLength={5000} value={comments} onChange={(e) => setComments(e.target.value)} className={`${field} py-2.5 resize-y`} />
+          <Dictation target="comments" value={comments} maxLength={5000} onChange={setComments}>
+            <textarea id="event-comments" rows={3} maxLength={5000} value={comments} onChange={(e) => setComments(e.target.value)} className={`${field} min-w-0 flex-1 py-2.5 resize-y`} />
+          </Dictation>
         </div>
 
         <FormFooter saving={form.saving} error={form.error} submitLabel={event ? "Save changes" : "Schedule event"} onClose={onClose} />

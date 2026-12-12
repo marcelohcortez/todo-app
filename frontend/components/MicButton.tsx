@@ -42,7 +42,12 @@ const ERRORS: Record<string, string> = {
 
 const NATIVE_ERROR_MICROPHONE = "Microphone access was blocked. Allow it in the app's settings.";
 
+// Only one microphone listens at a time. This stops whichever is listening now.
+let stopActive: (() => void) | null = null;
+
 interface Props {
+  // Which field this fills, when a form has more than one microphone ("title").
+  target?: string;
   // Called when recognition starts, so the caller can keep any text already typed.
   onStart: () => void;
   // The full transcript so far for this recording.
@@ -53,7 +58,7 @@ interface Props {
 // Microphone button that turns speech into text. Hidden where speech recognition is unavailable.
 // Desktop and mobile browsers use the Web Speech API. The Android app uses the native speech
 // recognizer through the Capacitor plugin, because the Android WebView has no Web Speech API.
-export default function MicButton({ onStart, onResult, onError }: Props) {
+export default function MicButton({ target, onStart, onResult, onError }: Props) {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
@@ -103,6 +108,9 @@ export default function MicButton({ onStart, onResult, onError }: Props) {
       setListening(false);
     };
 
+    stopActive?.();
+    stopActive = () => rec.abort();
+
     onStart();
     recRef.current = rec;
     setListening(true);
@@ -117,6 +125,9 @@ export default function MicButton({ onStart, onResult, onError }: Props) {
       return;
     }
 
+    // The Android recognizer is shared, so the other field must stop hearing it before this one starts.
+    stopActive?.();
+
     // Partial results arrive as events while listening; each event holds the whole utterance so far.
     const partial = await SpeechRecognition.addListener("partialResults", (data) => {
       onResult((data.matches?.[0] ?? "").trim());
@@ -129,6 +140,12 @@ export default function MicButton({ onStart, onResult, onError }: Props) {
       }
     });
     nativeListeners.current = [partial, stopped];
+    stopActive = () => {
+      nativeListeners.current.forEach((l) => l.remove());
+      nativeListeners.current = [];
+      setListening(false);
+      SpeechRecognition.stop().catch(() => {});
+    };
 
     onStart();
     setListening(true);
@@ -169,7 +186,7 @@ export default function MicButton({ onStart, onResult, onError }: Props) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={listening ? "Stop voice input" : "Start voice input"}
+      aria-label={`${listening ? "Stop" : "Start"} voice input${target ? ` for ${target}` : ""}`}
       aria-pressed={listening}
       className={
         "inline-flex min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] shrink-0 items-center justify-center rounded-xl transition-colors " +
