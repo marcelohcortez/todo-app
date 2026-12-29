@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
-import { Check, Flag, Pencil, Plus, Search, Share2, Trash2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Check, Flag, Loader2, Pencil, Plus, Search, Share2, Trash2, X } from "lucide-react";
 import { messageOf } from "@/lib/api";
 import { createBoard, deleteTask, listTasks, updateTask } from "@/lib/keeptrackApi";
 import { formatDateTime } from "@/lib/format";
@@ -68,10 +68,47 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
     }
   };
 
-  const toggleDone = (task: Task) =>
-    actions.act(() => updateTask(task.id, { completed: !task.completed }));
+  // Tasks with a request in flight. They show the result right away (checked circle, or a spinner on delete) and
+  // stay locked until the reloaded list arrives, so a tap is never ignored silently or sent twice.
+  const [pending, setPending] = useState<Map<string, "toggle" | "delete">>(new Map());
+  // Ids whose request finished; they are released when the next list load settles (success or failure).
+  const settled = useRef<Set<string>>(new Set());
+  // Synchronous guard: two quick taps can land before the next render.
+  const inFlight = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (list.loading || settled.current.size === 0) return;
+    const done = settled.current;
+    settled.current = new Set();
+    done.forEach((id) => inFlight.current.delete(id));
+    setPending((prev) => {
+      const next = new Map(prev);
+      done.forEach((id) => next.delete(id));
+      return next;
+    });
+  }, [list.loading]);
 
-  const removeTask = (task: Task) => actions.act(() => deleteTask(task.id), "Task deleted");
+  const runPending = async (task: Task, kind: "toggle" | "delete", run: () => Promise<boolean>) => {
+    if (inFlight.current.has(task.id)) return;
+    inFlight.current.add(task.id);
+    setPending((prev) => new Map(prev).set(task.id, kind));
+    const ok = await run();
+    if (ok) {
+      settled.current.add(task.id);
+    } else {
+      inFlight.current.delete(task.id);
+      setPending((prev) => {
+        const next = new Map(prev);
+        next.delete(task.id);
+        return next;
+      });
+    }
+  };
+
+  const toggleDone = (task: Task) =>
+    runPending(task, "toggle", () => actions.act(() => updateTask(task.id, { completed: !task.completed })));
+
+  const removeTask = (task: Task) =>
+    runPending(task, "delete", () => actions.act(() => deleteTask(task.id), "Task deleted"));
 
   const emptyText = debouncedSearch
     ? "No matching tasks found."
@@ -293,30 +330,40 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
           <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.07] bg-white dark:bg-[#111318] divide-y divide-black/[0.06] dark:divide-white/[0.06]">
             {tasks.map((task) => {
               const board = task.boardId ? boardName.get(task.boardId) : undefined;
+              const pendingKind = pending.get(task.id);
+              const busy = pendingKind !== undefined;
+              // While a toggle is in flight, show the state the task is about to have.
+              const shownDone = pendingKind === "toggle" ? !task.completed : task.completed;
               return (
                 <article
                   key={task.id}
-                  className="group px-3 sm:px-5 py-3.5 flex items-start gap-2.5 sm:gap-3.5 hover:bg-[#F7F8FC]/70 dark:hover:bg-white/[0.02] transition-colors"
+                  aria-busy={busy}
+                  className={`group px-3 sm:px-5 py-3.5 flex items-start gap-2.5 sm:gap-3.5 hover:bg-[#F7F8FC]/70 dark:hover:bg-white/[0.02] transition-[color,background-color,border-color,opacity] ${
+                    busy ? "opacity-60" : ""
+                  }`}
                 >
                   <button
                     type="button"
                     onClick={() => toggleDone(task)}
+                    disabled={busy}
                     aria-label={task.completed ? `Mark "${task.title}" as not done` : `Complete "${task.title}"`}
                     className="min-h-[44px] min-w-[44px] -ml-1.5 -mt-1.5 flex items-center justify-center rounded-xl shrink-0"
                   >
                     <span
                       className={`w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
-                        task.completed
+                        pendingKind === "toggle" ? "animate-pulse" : ""
+                      } ${
+                        shownDone
                           ? "bg-[#6E54F7] dark:bg-[#8B74FF] text-white"
                           : "border border-[#B6BDCB] dark:border-[#52596C] group-hover:border-[#6E54F7] dark:group-hover:border-[#8B74FF] bg-transparent"
                       }`}
                     >
-                      {task.completed && <Check className="w-3 h-3 stroke-[2.5]" />}
+                      {shownDone && <Check className="w-3 h-3 stroke-[2.5]" />}
                     </span>
                   </button>
 
                   <div className="flex-1 min-w-0 pt-0.5">
-                    <TaskText text={task.title} done={task.completed} />
+                    <TaskText text={task.title} done={shownDone} />
                     <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                       <span className="text-[#4B5263] dark:text-[#A1A7B5] font-medium">{board ?? "No board"}</span>
                       <span className="text-[#CBD0DC] dark:text-[#4B5263]" aria-hidden="true">·</span>
@@ -351,6 +398,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
                     <button
                       type="button"
                       onClick={() => onEditTask(task)}
+                      disabled={busy}
                       aria-label="Edit task"
                       className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#8A92A6] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
                     >
@@ -359,6 +407,7 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
                     <button
                       type="button"
                       onClick={() => onShareTask(task)}
+                      disabled={busy}
                       aria-label="Share task"
                       className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#8A92A6] hover:text-[#11131A] dark:hover:text-[#F4F5F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
                     >
@@ -367,10 +416,11 @@ export function TodoDoneView({ mode, boards, rev, actions, onNewTask, onEditTask
                     <button
                       type="button"
                       onClick={() => removeTask(task)}
+                      disabled={busy}
                       aria-label="Delete task"
                       className="min-h-[44px] min-w-[40px] md:min-h-[34px] md:min-w-[34px] flex items-center justify-center rounded-lg text-[#646B7D] dark:text-[#8A92A6] hover:text-[#DC2626] dark:hover:text-[#F87171] hover:bg-[#DC2626]/10 dark:hover:bg-[#F87171]/10 transition-colors"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      {pendingKind === "delete" ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Trash2 className="w-4 h-4" />}
                     </button>
                   </div>
                 </article>
